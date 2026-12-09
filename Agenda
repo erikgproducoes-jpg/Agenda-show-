@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Agenda de Shows</title>
+
+  <!-- Configurações para funcionar como Aplicativo no Celular -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Agenda Shows">
+  <meta name="theme-color" content="#0b0c10">
+
+  <!-- Ícone do App -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%238b5cf6'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='55'>🎵</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%238b5cf6'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='55'>🎵</text></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: rgba(24, 26, 35, 0.88);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-2: #ec4899;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      background: radial-gradient(circle at top center, #1e1633 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    main { max-width: 880px; margin: auto; }
+
+    /* Cabeçalho centralizado */
+    .hero {
+      text-align: center;
+      padding: 16px 10px 26px;
+    }
+
+    .badge-top {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      color: #c4b5fd;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.1rem, 5vw, 3.3rem);
+      margin: 0 0 10px;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #ffffff 20%, #c084fc 60%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 540px;
+      margin: 0 auto 22px;
+      line-height: 1.5;
+    }
+
+    /* Barra de status do alarme */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .status-bar button {
+      padding: 7px 12px;
+      font-size: 12px;
+      background: var(--success);
+      color: #052e16;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+
+    h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.25rem;
+      margin-top: 0;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 22px;
+      border-radius: 18px;
+      margin: 20px 0;
+      scroll-margin-top: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    form, .filters {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #2e3244;
+      transition: all 0.2s ease;
+    }
+
+    input, select, textarea {
+      background: #0f1118;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    textarea { resize: vertical; }
+
+    button {
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      color: #ffffff;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+    }
+
+    button:active { transform: scale(0.98); }
+    .full { grid-column: 1 / -1; }
+
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .nav button { flex: 1; }
+    .nav button.secondary {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .alarm-box {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      padding: 14px;
+      border-radius: 12px;
+      color: #e9d5ff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .alarm-box input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .event {
+      border-top: 1px solid var(--border);
+      padding: 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .event:first-child { border-top: none; padding-top: 6px; }
+    .event h3 { margin: 0 0 10px; font-size: 1.15rem; }
+    .event p { margin: 6px 0; color: var(--muted); font-size: 0.95rem; }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #ddd6fe;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    .tag.alarm-active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 165px;
+    }
+
+    .btn-gcal {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      box-shadow: none;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .delete {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      box-shadow: none;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    #empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 0;
+    }
+
+    /* Tela cheia de Alarme Tocando */
+    .alarm-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 12, 16, 0.94);
+      backdrop-filter: blur(10px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: pulseBg 1.2s infinite alternate;
+    }
+
+    .alarm-modal.active { display: flex; }
+
+    @keyframes pulseBg {
+      from { background: rgba(11, 12, 16, 0.94); }
+      to { background: rgba(67, 20, 102, 0.94); }
+    }
+
+    .alarm-card {
+      background: #181a24;
+      border: 2px solid var(--accent);
+      border-radius: 22px;
+      padding: 28px 22px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(139, 92, 246, 0.5);
+    }
+
+    .alarm-icon {
+      font-size: 54px;
+      display: inline-block;
+      animation: shake 0.5s infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-15deg); }
+      75% { transform: rotate(15deg); }
+    }
+
+    .alarm-card h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.5rem;
+      margin: 12px 0 8px;
+      color: #ffffff;
+    }
+
+    .alarm-card p {
+      color: #cbd5e1;
+      margin: 6px 0;
+      font-size: 1rem;
+    }
+
+    .btn-stop-alarm {
+      margin-top: 20px;
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.45);
+    }
+
+    /* Rodapé com os créditos */
+    .credits {
+      text-align: center;
+      padding: 28px 10px 12px;
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .credits span {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      background: linear-gradient(135deg, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 18px 14px; }
+      .event { flex-direction: column; }
+      .actions { flex-direction: row; width: 100%; }
+      .actions button { flex: 1; }
+      .nav { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header class="hero">
+      <span class="badge-top">Palco &amp; Estúdio</span>
+      <h1>🎵 Agenda de Shows</h1>
+      <p class="sub">
+        Gerencie seus eventos como músico e técnico de som com alertas sonoros e sincronização com o calendário do celular.
+      </p>
+
+      <nav class="nav">
+        <button type="button" onclick="abrirSecao('formulario')">
+          ＋ Agendar Novo Show
+        </button>
+        <button type="button" class="secondary" onclick="abrirSecao('agenda')">
+          📅 Ver Agenda Salva
+        </button>
+      </nav>
+    </header>
+
+    <div class="status-bar">
+      <span id="statusAlarmeTexto">🔔 Monitoramento de horário ativo</span>
+      <button type="button" onclick="testarAlarme()">🔊 Testar Alarme</button>
+    </div>
+
+    <section class="card" id="formulario">
+      <h2>✨ Novo Agendamento</h2>
+
+      <form id="form">
+        <label>Nome do evento
+          <input name="evento" required placeholder="Ex.: Show no Bar Central">
+        </label>
+
+        <label>Data
+          <input name="data" type="date" required>
+        </label>
+
+        <label>Horário
+          <input name="hora" type="time" required>
+        </label>
+
+        <label>Função
+          <select name="funcao">
+            <option>Músico</option>
+            <option>Técnico de som / Mixer</option>
+            <option>Músico e técnico de som</option>
+          </select>
+        </label>
+
+        <label>Local
+          <input name="local" placeholder="Casa de shows, cidade">
+        </label>
+
+        <label>Cachê (R$)
+          <input name="cache" type="number" min="0" step="0.01" placeholder="0,00">
+        </label>
+
+        <label>Status
+          <select name="status">
+            <option>Confirmado</option>
+            <option>Aguardando confirmação</option>
+            <option>Proposta enviada</option>
+          </select>
+        </label>
+
+        <label>Contato
+          <input name="contato" placeholder="Nome ou telefone">
+        </label>
+
+        <label class="full">Observações
+          <textarea name="obs" rows="2" placeholder="Equipamento, repertório, passagem de som..."></textarea>
+        </label>
+
+        <label class="alarm-box">
+          <input type="checkbox" name="abrirCalendario" checked>
+          <span>📅 Abrir o Calendário do celular logo após salvar para fixar o alarme do sistema</span>
+        </label>
+
+        <button class="full" type="submit">Salvar Show e Ativar Alarme</button>
+      </form>
+    </section>
+
+    <section class="card" id="agenda">
+      <h2>📅 Minha Agenda</h2>
+
+      <div class="filters">
+        <label>Filtrar por função
+          <select id="fFuncao">
+            <option value="">Todas</option>
+            <option>Músico</option>
+            <option>Técnico de som / Mixer</option>
+            <option>Músico e técnico de som</option>
+          </select>
+        </label>
+
+        <label>Filtrar por status
+          <select id="fStatus">
+            <option value="">Todos</option>
+            <option>Confirmado</option>
+            <option>Aguardando confirmação</option>
+            <option>Proposta enviada</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="lista"></div>
+    </section>
+
+    <footer class="credits">
+      Criação<br>
+      <span>ERICSSON PRODUÇÕES</span>
+    </footer>
+  </main>
+
+  <!-- Modal de Alarme Tocando -->
+  <div class="alarm-modal" id="alarmModal">
+    <div class="alarm-card">
+      <div class="alarm-icon">⏰</div>
+      <h3 id="alarmTitle">Hora do Show!</h3>
+      <p id="alarmTime"></p>
+      <p id="alarmPlace"></p>
+      <p id="alarmRole"></p>
+      <button type="button" class="btn-stop-alarm" onclick="pararAlarme()">
+        🔕 Desligar Alarme
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const chave = "agendaShowsV2";
+    let eventos = JSON.parse(localStorage.getItem(chave) || "[]");
+
+    const form = document.getElementById("form");
+    const lista = document.getElementById("lista");
+
+    // Controle de áudio e vibração do alarme
+    let audioCtx = null;
+    let intervaloToque = null;
+
+    function iniciarSomAlarme() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const tocarBipe = () => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(1108.73, audioCtx.currentTime + 0.15);
+
+          gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.45);
+
+          if (navigator.vibrate) {
+            navigator.vibrate([400, 200, 400]);
+          }
+        };
+
+        tocarBipe();
+        clearInterval(intervaloToque);
+        intervaloToque = setInterval(tocarBipe, 1100);
+      } catch (e) {
+        console.log("Áudio aguardando interação:", e);
+      }
+    }
+
+    function pararAlarme() {
+      clearInterval(intervaloToque);
+      intervaloToque = null;
+      if (navigator.vibrate) navigator.vibrate(0);
+      document.getElementById("alarmModal").classList.remove("active");
+    }
+
+    function dispararTelaAlarme(evento) {
+      document.getElementById("alarmTitle").textContent = "🎵 " + evento.evento;
+      document.getElementById("alarmTime").textContent = `📅 ${dataBonita(evento.data)} às ${evento.hora}`;
+      document.getElementById("alarmPlace").textContent = evento.local ? `📍 ${evento.local}` : "";
+      document.getElementById("alarmRole").textContent = `🎛️ ${evento.funcao}`;
+      document.getElementById("alarmModal").classList.add("active");
+
+      iniciarSomAlarme();
+
+      // Notificação do navegador/sistema se permitido
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("🎵 Agenda de Shows - Lembrete!", {
+          body: `${evento.evento} às ${evento.hora}${evento.local ? " em " + evento.local : ""}`,
+          requireInteraction: true
+        });
+      }
+    }
+
+    function testarAlarme() {
+      solicitarPermissaoNotificacao();
+      dispararTelaAlarme({
+        evento: "Teste de Alarme de Show",
+        data: new Date().toISOString().slice(0, 10),
+        hora: new Date().toTimeString().slice(0, 5),
+        local: "Palco Principal",
+        funcao: "Músico e técnico de som"
+      });
+    }
+
+    function solicitarPermissaoNotificacao() {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+      // Desbloqueia contexto de áudio no toque do usuário
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    // Abre diretamente a tela nativa do Google Agenda no celular (funciona 100% em APKs/WebViews)
+    function abrirNoGoogleAgenda(evento) {
+      if (!evento.data || !evento.hora) return;
+
+      const inicio = new Date(`${evento.data}T${evento.hora}:00`);
+      const fim = new Date(inicio.getTime() + 2 * 60 * 60 * 1000); // 2 horas de duração padrão
+
+      const formatarDataGoogle = (dt) => {
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+      };
+
+      const datas = `${formatarDataGoogle(inicio)}/${formatarDataGoogle(fim)}`;
+      const titulo = encodeURIComponent(`🎵 ${evento.evento}`);
+      const local = encodeURIComponent(evento.local || "");
+      const detalhes = encodeURIComponent([
+        `Função: ${evento.funcao}`,
+        `Status: ${evento.status}`,
+        evento.cache ? `Cachê: R$ ${evento.cache}` : "",
+        evento.contato ? `Contato: ${evento.contato}` : "",
+        evento.obs ? `Observações: ${evento.obs}` : ""
+      ].filter(Boolean).join("\n"));
+
+      const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titulo}&dates=${datas}&details=${detalhes}&location=${local}`;
+      window.open(url, "_blank");
+    }
+
+    function acionarCalendarioPorId(id) {
+      const ev = eventos[id];
+      if (ev) abrirNoGoogleAgenda(ev);
+    }
+
+    function abrirSecao(id) {
+      document.getElementById(id).scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    function salvar() {
+      localStorage.setItem(chave, JSON.stringify(eventos));
+      renderizar();
+    }
+
+    function dataBonita(data) {
+      if (!data) return "";
+      return new Date(data + "T12:00:00").toLocaleDateString("pt-BR");
+    }
+
+    function escapar(texto) {
+      return String(texto || "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[caractere]);
+    }
+
+    function renderizar() {
+      const funcao = document.getElementById("fFuncao").value;
+      const status = document.getElementById("fStatus").value;
+
+      const filtrados = eventos
+        .map((evento, id) => ({ ...evento, id }))
+        .filter(evento =>
+          (!funcao || evento.funcao === funcao) &&
+          (!status || evento.status === status)
+        )
+        .sort((a, b) =>
+          (a.data + a.hora).localeCompare(b.data + b.hora)
+        );
+
+      if (!filtrados.length) {
+        lista.innerHTML = '<div id="empty">Nenhum agendamento encontrado.</div>';
+        return;
+      }
+
+      lista.innerHTML = filtrados.map(evento => `
+        <article class="event">
+          <div>
+            <h3>${escapar(evento.evento)}</h3>
+            <span class="tag">${escapar(evento.funcao)}</span>
+            <span class="tag">${escapar(evento.status)}</span>
+            <span class="tag alarm-active">⏰ Alarme Ativo</span>
+
+            <p>📅 ${dataBonita(evento.data)} às ${escapar(evento.hora)}
+              ${evento.local ? " · 📍 " + escapar(evento.local) : ""}
+            </p>
+
+            ${evento.cache ? `
+              <p>💰 R$ ${Number(evento.cache).toLocaleString("pt-BR", {
+                minimumFractionDigits: 2
+              })}</p>
+            ` : ""}
+
+            ${evento.contato ? `<p>☎️ ${escapar(evento.contato)}</p>` : ""}
+            ${evento.obs ? `<p>📝 ${escapar(evento.obs)}</p>` : ""}
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-gcal" onclick="acionarCalendarioPorId(${evento.id})">
+              📅 Salvar no Calendário
+            </button>
+            <button type="button" class="delete" onclick="remover(${evento.id})">
+              Excluir
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function remover(id) {
+      if (confirm("Excluir este agendamento?")) {
+        eventos.splice(id, 1);
+        salvar();
+      }
+    }
+
+    form.addEventListener("submit", evento => {
+      evento.preventDefault();
+      solicitarPermissaoNotificacao();
+
+      const formData = new FormData(form);
+      const dados = Object.fromEntries(formData);
+      dados.alarmado = false;
+      const deveAbrirCalendario = formData.has("abrirCalendario");
+
+      eventos.push(dados);
+      salvar();
+
+      if (deveAbrirCalendario) {
+        abrirNoGoogleAgenda(dados);
+      }
+
+      form.reset();
+      abrirSecao("agenda");
+    });
+
+    // Verifica a cada 5 segundos se chegou a hora de algum show salvo
+    setInterval(() => {
+      const agora = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const dataAtual = `${agora.getFullYear()}-${pad(agora.getMonth() + 1)}-${pad(agora.getDate())}`;
+      const horaAtual = `${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
+
+      let atualizou = false;
+      eventos.forEach(ev => {
+        if (!ev.alarmado && ev.data === dataAtual && ev.hora === horaAtual) {
+          ev.alarmado = true;
+          atualizou = true;
+          dispararTelaAlarme(ev);
+        }
+      });
+
+      if (atualizou) {
+        localStorage.setItem(chave, JSON.stringify(eventos));
+      }
+    }, 5000);
+
+    document.getElementById("fFuncao").addEventListener("change", renderizar);
+    document.getElementById("fStatus").addEventListener("change", renderizar);
+
+    renderizar();
+  </script>
+</body>
+</html>
