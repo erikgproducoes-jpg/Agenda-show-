@@ -670,7 +670,9 @@
     <section class="owner-cta" aria-label="Contato e Redes Sociais">
       <a class="btn-insta"
          href="https://www.instagram.com/ericsson.goncalves?lqvp=bGJjbDF3cGNudmFw"
-         onclick="abrirAppInstagram(event)">
+         target="_blank"
+         rel="noopener noreferrer"
+         onclick="abrirInstagramWeb(event)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
           <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
@@ -822,18 +824,13 @@
       }
     }
 
-    function abrirAppInstagram(e) {
+    // Abre o perfil do Instagram diretamente via web no navegador
+    function abrirInstagramWeb(e) {
+      e.preventDefault();
       const webUrl = "https://www.instagram.com/ericsson.goncalves?lqvp=bGJjbDF3cGNudmFw";
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-      if (isAndroid) {
-        e.preventDefault();
-        window.location.href = `intent://www.instagram.com/ericsson.goncalves?lqvp=bGJjbDF3cGNudmFw#Intent;package=com.instagram.android;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
-      } else if (isIOS) {
-        e.preventDefault();
-        window.location.href = "instagram://user?username=ericsson.goncalves";
-        setTimeout(() => { window.open(webUrl, "_blank"); }, 1200);
+      const novaAba = window.open(webUrl, "_blank", "noopener,noreferrer");
+      if (!novaAba) {
+        window.location.assign(webUrl);
       }
     }
 
@@ -877,7 +874,6 @@
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titulo}&dates=${datas}&details=${detalhes}&location=${local}`;
     }
 
-    // Abre o Google Agenda posicionado abaixo do cabeçalho superior para manter o botão de voltar visível e clicável
     function abrirGoogleAgendaAgora(evento) {
       if (!evento) return;
       const url = gerarUrlGoogleAgenda(evento);
