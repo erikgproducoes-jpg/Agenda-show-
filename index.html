@@ -319,22 +319,6 @@
       cursor: pointer;
     }
 
-    .btn-clock {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
-      border-radius: 10px;
-      font-weight: 700;
-      padding: 10px 12px;
-      font-size: 13px;
-      text-align: center;
-      cursor: pointer;
-    }
-
     .delete {
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid rgba(239, 68, 68, 0.35);
@@ -350,7 +334,7 @@
       padding: 28px 0;
     }
 
-    /* Botões do rodapé menores, elegantes e com fonte Outfit + ícones SVG */
+    /* Botões compactos do rodapé com fonte Outfit e ícones SVG */
     .owner-cta {
       display: flex;
       flex-wrap: wrap;
@@ -678,10 +662,10 @@
       <div id="lista"></div>
     </section>
 
-    <!-- Botões compactos do rodapé com fonte Outfit e ícones SVG -->
+    <!-- Botões compactos do rodapé -->
     <section class="owner-cta" aria-label="Contato e Redes Sociais">
       <a class="btn-insta"
-         href="https://www.instagram.com/ericsson.goncalves?knvt=bGJjbDF3cGNudmFw"
+         href="https://www.instagram.com/ericsson.goncalves?lqvp=bGJjbDF3cGNudmFw"
          onclick="abrirAppInstagram(event)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -833,14 +817,15 @@
       }
     }
 
+    // Abre automaticamente o perfil do Instagram no feed do aplicativo instalado
     function abrirAppInstagram(e) {
-      const webUrl = "https://www.instagram.com/ericsson.goncalves?knvt=bGJjbDF3cGNudmFw";
+      const webUrl = "https://www.instagram.com/ericsson.goncalves?lqvp=bGJjbDF3cGNudmFw";
       const isAndroid = /Android/i.test(navigator.userAgent);
       const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
       if (isAndroid) {
         e.preventDefault();
-        window.location.href = `intent://www.instagram.com/ericsson.goncalves/#Intent;package=com.instagram.android;scheme=https;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
+        window.location.href = `intent://www.instagram.com/ericsson.goncalves?lqvp=bGJjbDF3cGNudmFw#Intent;package=com.instagram.android;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(webUrl)};end`;
       } else if (isIOS) {
         e.preventDefault();
         window.location.href = "instagram://user?username=ericsson.goncalves";
@@ -897,29 +882,9 @@
       }
     }
 
-    function criarAlarmeRelogioAndroid(evento) {
-      if (!evento || !evento.hora) return;
-      const [horaStr, minStr] = evento.hora.split(":");
-      const hora = parseInt(horaStr, 10);
-      const minuto = parseInt(minStr, 10);
-      const mensagem = encodeURIComponent(`🎵 Show: ${evento.evento} (${dataBonita(evento.data)})`);
-
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      if (isAndroid) {
-        window.location.assign(`intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${hora};i.android.intent.extra.alarm.MINUTES=${minuto};S.android.intent.extra.alarm.MESSAGE=${mensagem};B.android.intent.extra.alarm.SKIP_UI=false;end`);
-      } else {
-        alert(`Alarme interno ativado para ${dataBonita(evento.data)} às ${evento.hora}!`);
-      }
-    }
-
     function acionarGooglePorId(id) {
       const ev = eventos[id];
       if (ev) abrirGoogleAgendaAgora(ev);
-    }
-
-    function acionarRelogioPorId(id) {
-      const ev = eventos[id];
-      if (ev) criarAlarmeRelogioAndroid(ev);
     }
 
     function abrirSecao(id) {
@@ -1007,9 +972,6 @@
           <div class="actions">
             <button type="button" class="btn-gcal" onclick="acionarGooglePorId(${evento.id})">
               📅 Abrir Google Agenda
-            </button>
-            <button type="button" class="btn-clock" onclick="acionarRelogioPorId(${evento.id})">
-              ⏰ Criar Alarme no Relógio
             </button>
             <button type="button" class="delete" onclick="remover(${evento.id})">
               Excluir
