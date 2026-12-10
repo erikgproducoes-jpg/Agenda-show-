@@ -284,6 +284,46 @@
       padding: 28px 0;
     }
 
+    /* Seção de Contato e Redes do Proprietário */
+    .owner-cta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn-insta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #f58529 0%, #dd2a7b 50%, #8134af 100%);
+      box-shadow: 0 8px 22px rgba(221, 42, 123, 0.32);
+      border: 0;
+    }
+
+    .btn-whats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.3);
+      border: 0;
+      line-height: 1.3;
+      text-align: center;
+    }
+
     /* Tela cheia de Alarme Tocando */
     .alarm-modal {
       position: fixed;
@@ -353,8 +393,8 @@
     /* Rodapé com os créditos */
     .credits {
       text-align: center;
-      padding: 28px 10px 12px;
-      margin-top: 24px;
+      padding: 24px 10px 12px;
+      margin-top: 22px;
       border-top: 1px solid var(--border);
       color: var(--muted);
       font-size: 13px;
@@ -489,6 +529,17 @@
       <div id="lista"></div>
     </section>
 
+    <!-- Botões de Contato e Instagram do Proprietário -->
+    <section class="owner-cta" aria-label="Contato e Redes Sociais">
+      <button type="button" class="btn-insta" onclick="abrirLinkExterno('https://www.instagram.com/ericsson.goncalves?knvt=bGJjbDF3cGNudmFw')">
+        📸 Conheça o proprietário
+      </button>
+
+      <button type="button" class="btn-whats" onclick="abrirWhatsAppOrcamento()">
+        💬 Crie seu app ou site — Entre em contato
+      </button>
+    </section>
+
     <footer class="credits">
       Criação<br>
       <span>ERICSSON PRODUÇÕES</span>
@@ -604,6 +655,32 @@
       }
     }
 
+    // Abre qualquer URL externa fora do WebView do APK
+    function abrirLinkExterno(urlHttps) {
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      if (isAndroid) {
+        const semProtocolo = urlHttps.replace(/^https?:\/\//, "");
+        const intentUrl = `intent://${semProtocolo}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(urlHttps)};end`;
+        window.location.href = intentUrl;
+      } else {
+        const link = document.createElement("a");
+        link.href = urlHttps;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer external";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    }
+
+    // Abre o WhatsApp para orçamento de site ou aplicativo
+    function abrirWhatsAppOrcamento() {
+      const telefone = "5538998640090";
+      const mensagem = encodeURIComponent("Olá Ericsson! Vi o app Agenda de Shows e gostaria de fazer um orçamento para criação de um site ou aplicativo.");
+      abrirLinkExterno(`https://wa.me/${telefone}?text=${mensagem}`);
+    }
+
     // Monta a URL padrão do Google Agenda
     function gerarUrlGoogleAgenda(evento) {
       const inicio = new Date(`${evento.data}T${evento.hora}:00`);
@@ -631,24 +708,7 @@
     // Força abertura FORA do aplicativo (no app Google Agenda ou navegador externo)
     function abrirForaDoApp(evento) {
       if (!evento.data || !evento.hora) return;
-
-      const urlHttps = gerarUrlGoogleAgenda(evento);
-      const isAndroid = /Android/i.test(navigator.userAgent);
-
-      if (isAndroid) {
-        // Usa Android Intent para tirar o link de dentro do WebView do APK e abrir fora
-        const semProtocolo = urlHttps.replace(/^https?:\/\//, "");
-        const intentUrl = `intent://${semProtocolo}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(urlHttps)};end`;
-        window.location.href = intentUrl;
-      } else {
-        const link = document.createElement("a");
-        link.href = urlHttps;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer external";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
+      abrirLinkExterno(gerarUrlGoogleAgenda(evento));
     }
 
     function acionarCalendarioPorId(id) {
