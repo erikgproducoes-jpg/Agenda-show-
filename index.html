@@ -46,7 +46,6 @@
 
     main { max-width: 880px; margin: auto; }
 
-    /* Cabeçalho centralizado */
     .hero {
       text-align: center;
       padding: 16px 10px 26px;
@@ -86,7 +85,6 @@
       line-height: 1.5;
     }
 
-    /* Barra de status do alarme */
     .status-bar {
       display: flex;
       align-items: center;
@@ -250,7 +248,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      min-width: 175px;
+      min-width: 190px;
     }
 
     .btn-gcal {
@@ -261,6 +259,22 @@
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
+      border-radius: 10px;
+      font-weight: 700;
+      padding: 10px 12px;
+      font-size: 13px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-browser {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
       border-radius: 10px;
       font-weight: 700;
       padding: 10px 12px;
@@ -385,7 +399,6 @@
       box-shadow: 0 8px 25px rgba(239, 68, 68, 0.45);
     }
 
-    /* Rodapé com os créditos */
     .credits {
       text-align: center;
       padding: 24px 10px 12px;
@@ -410,8 +423,7 @@
     @media (max-width: 560px) {
       body { padding: 18px 14px; }
       .event { flex-direction: column; }
-      .actions { flex-direction: row; width: 100%; }
-      .actions a, .actions button { flex: 1; }
+      .actions { flex-direction: column; width: 100%; }
       .nav { flex-direction: column; }
     }
   </style>
@@ -423,7 +435,7 @@
       <span class="badge-top">Palco &amp; Estúdio</span>
       <h1>🎵 Agenda de Shows</h1>
       <p class="sub">
-        Gerencie seus eventos como músico e técnico de som com alertas sonoros e sincronização externa com o calendário do celular.
+        Gerencie seus eventos como músico e técnico de som com alertas sonoros e sincronização externa com o Google Agenda.
       </p>
 
       <nav class="nav">
@@ -491,10 +503,10 @@
 
         <label class="alarm-box">
           <input type="checkbox" name="abrirCalendario" checked>
-          <span>📅 Abrir o Calendário fora do app após salvar para fixar o alarme no celular</span>
+          <span>📅 Abrir o Google Agenda (App ou Navegador Externo) logo após salvar</span>
         </label>
 
-        <button class="full" type="submit">Salvar Show e Abrir Calendário Externo</button>
+        <button class="full" type="submit">Salvar Show e Agendar no Google Agenda</button>
       </form>
     </section>
 
@@ -679,7 +691,6 @@
 
       if (isAndroid) {
         e.preventDefault();
-        // Esquema nativo whatsapp:// aciona diretamente o app instalado (WhatsApp ou WhatsApp Business)
         window.location.href = `whatsapp://send?phone=${telefone}&text=${texto}`;
       } else if (isIOS) {
         e.preventDefault();
@@ -688,24 +699,7 @@
       }
     }
 
-    function abrirLinkExterno(urlHttps) {
-      const isAndroid = /Android/i.test(navigator.userAgent);
-
-      if (isAndroid) {
-        const semProtocolo = urlHttps.replace(/^https?:\/\//, "");
-        const intentUrl = `intent://${semProtocolo}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(urlHttps)};end`;
-        window.location.href = intentUrl;
-      } else {
-        const link = document.createElement("a");
-        link.href = urlHttps;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer external";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
-    }
-
+    // Monta a URL completa do Google Agenda
     function gerarUrlGoogleAgenda(evento) {
       const inicio = new Date(`${evento.data}T${evento.hora}:00`);
       const fim = new Date(inicio.getTime() + 2 * 60 * 60 * 1000);
@@ -729,14 +723,49 @@
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titulo}&dates=${datas}&details=${detalhes}&location=${local}`;
     }
 
-    function abrirForaDoApp(evento) {
-      if (!evento.data || !evento.hora) return;
-      abrirLinkExterno(gerarUrlGoogleAgenda(evento));
+    // Abre o aplicativo Google Agenda instalado; se não houver, abre no navegador externo (Chrome)
+    function abrirAppGoogleAgenda(evento) {
+      if (!evento || !evento.data || !evento.hora) return;
+      const urlHttps = gerarUrlGoogleAgenda(evento);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isAndroid) {
+        const semProtocolo = urlHttps.replace(/^https?:\/\//, "");
+        // Tenta abrir o app oficial Google Agenda (com.google.android.calendar) e cai no navegador externo como fallback
+        const intentApp = `intent://${semProtocolo}#Intent;package=com.google.android.calendar;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(urlHttps)};end`;
+        window.location.href = intentApp;
+      } else if (isIOS) {
+        window.open(urlHttps, "_blank", "noopener,noreferrer");
+      } else {
+        window.open(urlHttps, "_blank", "noopener,noreferrer");
+      }
     }
 
-    function acionarCalendarioPorId(id) {
+    // Força abertura especificamente no Navegador Externo (Chrome / navegador padrão) fora do WebView
+    function abrirGoogleAgendaNavegadorExterno(evento) {
+      if (!evento || !evento.data || !evento.hora) return;
+      const urlHttps = gerarUrlGoogleAgenda(evento);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+
+      if (isAndroid) {
+        const semProtocolo = urlHttps.replace(/^https?:\/\//, "");
+        // Tenta abrir no Google Chrome externo; se não estiver instalado, abre no seletor externo do Android
+        const intentChrome = `intent://${semProtocolo}#Intent;package=com.android.chrome;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(urlHttps)};end`;
+        window.location.href = intentChrome;
+      } else {
+        window.open(urlHttps, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function acionarAppCalendarioPorId(id) {
       const ev = eventos[id];
-      if (ev) abrirForaDoApp(ev);
+      if (ev) abrirAppGoogleAgenda(ev);
+    }
+
+    function acionarNavegadorCalendarioPorId(id) {
+      const ev = eventos[id];
+      if (ev) abrirGoogleAgendaNavegadorExterno(ev);
     }
 
     function abrirSecao(id) {
@@ -808,8 +837,11 @@
           </div>
 
           <div class="actions">
-            <button type="button" class="btn-gcal" onclick="acionarCalendarioPorId(${evento.id})">
-              📅 Abrir no Calendário
+            <button type="button" class="btn-gcal" onclick="acionarAppCalendarioPorId(${evento.id})">
+              📅 App Google Agenda
+            </button>
+            <button type="button" class="btn-browser" onclick="acionarNavegadorCalendarioPorId(${evento.id})">
+              🌐 Abrir no Navegador
             </button>
             <button type="button" class="delete" onclick="remover(${evento.id})">
               Excluir
@@ -841,8 +873,9 @@
       form.reset();
       abrirSecao("agenda");
 
+      // Dispara imediatamente dentro do evento de clique para o Android não bloquear a saída do app
       if (deveAbrirCalendario) {
-        setTimeout(() => abrirForaDoApp(dados), 250);
+        abrirAppGoogleAgenda(dados);
       }
     });
 
