@@ -37,24 +37,24 @@
 
     body {
       margin: 0;
-      padding: 74px 16px 28px;
+      padding: 76px 16px 28px;
       background: radial-gradient(circle at top center, #1e1633 0%, var(--bg) 55%);
       color: var(--text);
       font-family: 'Plus Jakarta Sans', sans-serif;
       min-height: 100vh;
     }
 
-    /* Barra fixa superior */
+    /* Barra fixa superior logo abaixo do cabeçalho nativo "Agenda Shows" */
     .top-bar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 1000;
-      background: rgba(11, 12, 16, 0.96);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(139, 92, 246, 0.35);
-      padding: 10px 16px;
+      z-index: 10000;
+      background: #12141d;
+      border-bottom: 2px solid var(--accent);
+      padding: 10px 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
     }
 
     .top-bar-inner {
@@ -69,22 +69,22 @@
     .top-brand {
       font-family: 'Montserrat', sans-serif;
       font-weight: 900;
-      font-size: 15px;
-      color: #ffffff;
+      font-size: 14px;
+      color: #e9d5ff;
       letter-spacing: 0.4px;
       white-space: nowrap;
     }
 
     .btn-home-top {
-      padding: 8px 13px;
+      padding: 9px 14px;
       font-size: 12.5px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      background: linear-gradient(135deg, #10b981, #059669);
       color: #ffffff;
       border: 0;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
       white-space: nowrap;
     }
 
@@ -93,7 +93,7 @@
     .hero {
       text-align: center;
       padding: 12px 10px 26px;
-      scroll-margin-top: 76px;
+      scroll-margin-top: 78px;
     }
 
     .badge-top {
@@ -190,7 +190,7 @@
       padding: 22px;
       border-radius: 18px;
       margin: 20px 0;
-      scroll-margin-top: 76px;
+      scroll-margin-top: 78px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
     }
 
@@ -382,10 +382,13 @@
       flex-shrink: 0;
     }
 
-    /* Tela de confirmação / retorno após salvar show */
+    /* Painel de retorno posicionado abaixo da barra superior */
     .saved-overlay {
       position: fixed;
-      inset: 0;
+      top: 56px;
+      left: 0;
+      right: 0;
+      bottom: 0;
       background: rgba(11, 12, 16, 0.94);
       backdrop-filter: blur(10px);
       z-index: 9500;
@@ -401,7 +404,7 @@
       background: #181a24;
       border: 1px solid rgba(139, 92, 246, 0.45);
       border-radius: 22px;
-      padding: 26px 20px;
+      padding: 24px 20px;
       max-width: 410px;
       width: 100%;
       text-align: center;
@@ -410,14 +413,14 @@
 
     .saved-card h3 {
       font-family: 'Montserrat', sans-serif;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       margin: 10px 0 8px;
       color: #ffffff;
     }
 
     .saved-card p {
       color: #cbd5e1;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.45;
       margin: 0 0 18px;
     }
@@ -431,7 +434,7 @@
     .btn-voltar-tela-inicial {
       width: 100%;
       padding: 14px;
-      font-size: 14.5px;
+      font-size: 14px;
       border-radius: 12px;
       background: linear-gradient(135deg, var(--accent), #7c3aed);
       color: #ffffff;
@@ -440,7 +443,7 @@
     .btn-reabrir-gcal {
       width: 100%;
       padding: 12px;
-      font-size: 13.5px;
+      font-size: 13px;
       border-radius: 12px;
       background: rgba(16, 185, 129, 0.16);
       border: 1px solid rgba(16, 185, 129, 0.45);
@@ -545,11 +548,12 @@
 </head>
 
 <body>
+  <!-- Barra fixa superior logo abaixo do cabeçalho nativo "Agenda Shows" -->
   <div class="top-bar">
     <div class="top-bar-inner">
-      <span class="top-brand">🎵 Agenda Shows</span>
+      <span class="top-brand">🎵 Novo Show</span>
       <button type="button" class="btn-home-top" onclick="voltarInicioNovoShow()">
-        🏠 Início / Novo Show
+        ⬅️ Voltar Início / Novo Agendamento
       </button>
     </div>
   </div>
@@ -691,18 +695,18 @@
     </footer>
   </main>
 
-  <!-- Tela de retorno rápido após salvar e abrir o Google Agenda -->
+  <!-- Tela de retorno rápido posicionada abaixo da barra superior -->
   <div class="saved-overlay" id="savedOverlay">
     <div class="saved-card">
-      <div style="font-size: 42px;">✅</div>
+      <div style="font-size: 40px;">✅</div>
       <h3>Show Salvo na Agenda!</h3>
-      <p id="savedResumo">O Google Agenda foi aberto para confirmar seu compromisso. Quando terminar, toque abaixo para voltar ao início.</p>
+      <p id="savedResumo">O Google Agenda foi aberto abaixo. Assim que salvar lá, toque no botão verde no topo ou abaixo para voltar à página inicial.</p>
       <div class="saved-actions">
-        <button type="button" class="btn-voltar-tela-inicial" onclick="fecharOverlayEVoltarInicio()">
-          ⬅️ Voltar à Tela Principal / Novo Show
+        <button type="button" class="btn-voltar-tela-inicial" onclick="voltarInicioNovoShow()">
+          ⬅️ Voltar à Página Inicial / Novo Agendamento
         </button>
         <button type="button" class="btn-reabrir-gcal" id="btnReabrirGcal">
-          📅 Abrir Google Agenda Novamente
+          📅 Reabrir Google Agenda
         </button>
       </div>
     </div>
@@ -726,6 +730,7 @@
     const chave = "agendaShowsV2";
     let eventos = JSON.parse(localStorage.getItem(chave) || "[]");
     let ultimoEventoSalvo = null;
+    let janelaCalendario = null;
 
     const form = document.getElementById("form");
     const lista = document.getElementById("lista");
@@ -817,7 +822,6 @@
       }
     }
 
-    // Abre automaticamente o perfil do Instagram no feed do aplicativo instalado
     function abrirAppInstagram(e) {
       const webUrl = "https://www.instagram.com/ericsson.goncalves?lqvp=bGJjbDF3cGNudmFw";
       const isAndroid = /Android/i.test(navigator.userAgent);
@@ -873,11 +877,20 @@
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titulo}&dates=${datas}&details=${detalhes}&location=${local}`;
     }
 
+    // Abre o Google Agenda posicionado abaixo do cabeçalho superior para manter o botão de voltar visível e clicável
     function abrirGoogleAgendaAgora(evento) {
       if (!evento) return;
       const url = gerarUrlGoogleAgenda(evento);
-      const novaJanela = window.open(url, "_blank", "noopener,noreferrer");
-      if (!novaJanela) {
+      const largura = Math.min(window.screen.availWidth || 420, 600);
+      const altura = Math.max((window.screen.availHeight || 720) - 130, 480);
+
+      janelaCalendario = window.open(
+        url,
+        "googleAgendaPopup",
+        `width=${largura},height=${altura},top=120,left=0,scrollbars=yes,resizable=yes`
+      );
+
+      if (!janelaCalendario) {
         window.location.assign(url);
       }
     }
@@ -895,6 +908,9 @@
     }
 
     function voltarInicioNovoShow() {
+      if (janelaCalendario && !janelaCalendario.closed) {
+        try { janelaCalendario.close(); } catch (e) {}
+      }
       document.getElementById("savedOverlay").classList.remove("active");
       form.reset();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -902,10 +918,6 @@
         const primeiroCampo = document.getElementById("campoEvento");
         if (primeiroCampo) primeiroCampo.focus();
       }, 450);
-    }
-
-    function fecharOverlayEVoltarInicio() {
-      voltarInicioNovoShow();
     }
 
     function salvar() {
@@ -1019,7 +1031,7 @@
       form.reset();
 
       document.getElementById("savedResumo").textContent =
-        `"${dados.evento}" em ${dataBonita(dados.data)} às ${dados.hora}. Quando concluir no Google Agenda, toque no botão abaixo para voltar à tela principal.`;
+        `"${dados.evento}" em ${dataBonita(dados.data)} às ${dados.hora}. Quando terminar no Google Agenda, toque no botão verde acima ou abaixo para voltar à página inicial.`;
       document.getElementById("btnReabrirGcal").onclick = () => abrirGoogleAgendaAgora(ultimoEventoSalvo);
       document.getElementById("savedOverlay").classList.add("active");
 
