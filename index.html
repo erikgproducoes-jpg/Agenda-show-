@@ -37,23 +37,23 @@
 
     body {
       margin: 0;
-      padding: 76px 16px 28px;
+      padding: 74px 16px 28px;
       background: radial-gradient(circle at top center, #1e1633 0%, var(--bg) 55%);
       color: var(--text);
       font-family: 'Plus Jakarta Sans', sans-serif;
       min-height: 100vh;
     }
 
-    /* Barra fixa superior para voltar ao início e agendar novo show */
+    /* Barra fixa superior dentro da página com botão à frente do título */
     .top-bar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 1000;
-      background: rgba(11, 12, 16, 0.92);
+      background: rgba(11, 12, 16, 0.95);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.35);
       padding: 10px 16px;
     }
 
@@ -69,9 +69,10 @@
     .top-brand {
       font-family: 'Montserrat', sans-serif;
       font-weight: 900;
-      font-size: 14px;
-      color: #e9d5ff;
-      letter-spacing: 0.5px;
+      font-size: 15px;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
     }
 
     .btn-home-top {
@@ -83,7 +84,8 @@
       border: 0;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+      white-space: nowrap;
     }
 
     main { max-width: 880px; margin: auto; }
@@ -170,9 +172,7 @@
       flex-wrap: wrap;
     }
 
-    .agenda-header h2 {
-      margin-bottom: 0;
-    }
+    .agenda-header h2 { margin-bottom: 0; }
 
     .btn-novo-show {
       padding: 9px 14px;
@@ -472,12 +472,12 @@
 </head>
 
 <body>
-  <!-- Barra fixa superior com botão de retorno rápido à página inicial -->
+  <!-- Barra fixa superior com botão de retorno à frente de "Agenda Shows" -->
   <div class="top-bar">
     <div class="top-bar-inner">
-      <span class="top-brand">🎵 Agenda de Shows</span>
+      <span class="top-brand">🎵 Agenda Shows</span>
       <button type="button" class="btn-home-top" onclick="voltarInicioNovoShow()">
-        🏠 Início / Novo Show
+        🏠 Voltar Início / Novo Show
       </button>
     </div>
   </div>
@@ -555,7 +555,7 @@
 
         <div class="auto-sync-info">
           <span>⏰</span>
-          <span>Ao salvar, o show fica registrado aqui no app com alarme sonoro e abre automaticamente o <strong>Google Agenda</strong> fora do aplicativo para você confirmar a notificação no celular.</span>
+          <span>Ao salvar, o show fica registrado aqui no app e abre o <strong>Google Agenda</strong> fora do aplicativo. Após salvar no calendário, use o botão <strong>Voltar</strong> do celular para retornar à tela inicial.</span>
         </div>
 
         <button class="full" type="submit">Salvar Show e Criar Alarme no Google Agenda</button>
@@ -722,7 +722,6 @@
       }
     }
 
-    // Abre diretamente o aplicativo instalado do Instagram no celular
     function abrirAppInstagram(e) {
       const webUrl = "https://www.instagram.com/ericsson.goncalves?knvt=bGJjbDF3cGNudmFw";
       const isAndroid = /Android/i.test(navigator.userAgent);
@@ -738,7 +737,6 @@
       }
     }
 
-    // Abre diretamente o aplicativo instalado do WhatsApp no celular
     function abrirAppWhatsApp(e) {
       const telefone = "5538998640090";
       const texto = encodeURIComponent("Olá Ericsson! Vi o app Agenda de Shows e gostaria de fazer um orçamento para criação de um site ou aplicativo.");
@@ -756,7 +754,6 @@
       }
     }
 
-    // Monta a URL completa do Google Agenda com os dados do show
     function gerarUrlGoogleAgenda(evento) {
       const inicio = new Date(`${evento.data}T${evento.hora}:00`);
       const fim = new Date(inicio.getTime() + 2 * 60 * 60 * 1000);
@@ -784,14 +781,20 @@
     function abrirGoogleAgendaExterno(evento) {
       if (!evento || !evento.data || !evento.hora) return;
       const urlHttps = gerarUrlGoogleAgenda(evento);
+      const isAndroid = /Android/i.test(navigator.userAgent);
 
-      const a = document.createElement("a");
-      a.href = urlHttps;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer external";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      if (isAndroid) {
+        const semProtocolo = urlHttps.replace(/^https?:\/\//, "");
+        window.location.href = `intent://${semProtocolo}#Intent;package=com.google.android.calendar;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(urlHttps)};end`;
+      } else {
+        const a = document.createElement("a");
+        a.href = urlHttps;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer external";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
     }
 
     function abrirSecao(id) {
@@ -801,7 +804,6 @@
       });
     }
 
-    // Volta para o topo da página inicial, limpa o formulário e foca no primeiro campo
     function voltarInicioNovoShow() {
       form.reset();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -906,7 +908,7 @@
       salvar();
 
       form.reset();
-      abrirSecao("agenda");
+      window.scrollTo({ top: 0, behavior: "instant" });
 
       abrirGoogleAgendaExterno(dados);
     });
