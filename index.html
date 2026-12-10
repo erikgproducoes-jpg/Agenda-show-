@@ -44,7 +44,7 @@
       min-height: 100vh;
     }
 
-    /* Barra fixa superior dentro da página com botão à frente do título */
+    /* Barra fixa superior */
     .top-bar {
       position: fixed;
       top: 0;
@@ -256,18 +256,31 @@
       box-shadow: none;
     }
 
-    .auto-sync-info {
+    .alarm-options {
       grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .check-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 12px 14px;
-      border-radius: 12px;
       color: #6ee7b7;
       font-size: 13px;
-      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      flex-shrink: 0;
     }
 
     .event {
@@ -306,7 +319,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      min-width: 190px;
+      min-width: 205px;
     }
 
     .btn-gcal {
@@ -317,6 +330,22 @@
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid rgba(16, 185, 129, 0.45);
       color: #6ee7b7;
+      border-radius: 10px;
+      font-weight: 700;
+      padding: 10px 12px;
+      font-size: 13px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-clock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
       border-radius: 10px;
       font-weight: 700;
       padding: 10px 12px;
@@ -472,7 +501,7 @@
 </head>
 
 <body>
-  <!-- Barra fixa superior com botão de retorno à frente de "Agenda Shows" -->
+  <!-- Barra fixa superior -->
   <div class="top-bar">
     <div class="top-bar-inner">
       <span class="top-brand">🎵 Agenda Shows</span>
@@ -553,12 +582,18 @@
           <textarea name="obs" rows="2" placeholder="Equipamento, repertório, passagem de som..."></textarea>
         </label>
 
-        <div class="auto-sync-info">
-          <span>⏰</span>
-          <span>Ao salvar, o show fica registrado aqui no app e abre o <strong>Google Agenda</strong> fora do aplicativo. Após salvar no calendário, use o botão <strong>Voltar</strong> do celular para retornar à tela inicial.</span>
+        <div class="alarm-options">
+          <label class="check-row">
+            <input type="checkbox" name="syncGoogle" checked>
+            <span>📅 Abrir o <strong>Google Agenda</strong> automaticamente ao salvar para gravar o evento no calendário</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" name="alarmeRelogio">
+            <span>⏰ Programar também um despertador no aplicativo <strong>Relógio</strong> do celular</span>
+          </label>
         </div>
 
-        <button class="full" type="submit">Salvar Show e Criar Alarme no Google Agenda</button>
+        <button class="full" type="submit">Salvar Agenda e Criar Alarme</button>
       </form>
     </section>
 
@@ -754,6 +789,7 @@
       }
     }
 
+    // Gera URL padrão do Google Agenda
     function gerarUrlGoogleAgenda(evento) {
       const inicio = new Date(`${evento.data}T${evento.hora}:00`);
       const fim = new Date(inicio.getTime() + 2 * 60 * 60 * 1000);
@@ -777,8 +813,8 @@
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titulo}&dates=${datas}&details=${detalhes}&location=${local}`;
     }
 
-    // Abre o Google Agenda fora do aplicativo (app nativo Google Agenda ou navegador externo)
-    function abrirGoogleAgendaExterno(evento) {
+    // Abre o aplicativo Google Agenda nativo no Android (ou navegador externo como fallback)
+    function abrirGoogleAgendaNativo(evento) {
       if (!evento || !evento.data || !evento.hora) return;
       const urlHttps = gerarUrlGoogleAgenda(evento);
       const isAndroid = /Android/i.test(navigator.userAgent);
@@ -787,14 +823,35 @@
         const semProtocolo = urlHttps.replace(/^https?:\/\//, "");
         window.location.href = `intent://${semProtocolo}#Intent;package=com.google.android.calendar;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(urlHttps)};end`;
       } else {
-        const a = document.createElement("a");
-        a.href = urlHttps;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer external";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        window.open(urlHttps, "_blank", "noopener,noreferrer");
       }
+    }
+
+    // Abre o aplicativo Relógio nativo do Android e cria um despertador real na hora marcada
+    function criarAlarmeRelogioAndroid(evento) {
+      if (!evento || !evento.hora) return;
+      const [horaStr, minStr] = evento.hora.split(":");
+      const hora = parseInt(horaStr, 10);
+      const minuto = parseInt(minStr, 10);
+      const mensagem = encodeURIComponent(`🎵 Show: ${evento.evento} (${dataBonita(evento.data)})`);
+
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      if (isAndroid) {
+        const intentAlarm = `intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${hora};i.android.intent.extra.alarm.MINUTES=${minuto};S.android.intent.extra.alarm.MESSAGE=${mensagem};B.android.intent.extra.alarm.SKIP_UI=false;end`;
+        window.location.href = intentAlarm;
+      } else {
+        alert(`Alarme interno ativado para ${dataBonita(evento.data)} às ${evento.hora}!`);
+      }
+    }
+
+    function acionarGooglePorId(id) {
+      const ev = eventos[id];
+      if (ev) abrirGoogleAgendaNativo(ev);
+    }
+
+    function acionarRelogioPorId(id) {
+      const ev = eventos[id];
+      if (ev) criarAlarmeRelogioAndroid(ev);
     }
 
     function abrirSecao(id) {
@@ -852,41 +909,41 @@
         return;
       }
 
-      lista.innerHTML = filtrados.map(evento => {
-        const urlGcal = gerarUrlGoogleAgenda(evento);
-        return `
-          <article class="event">
-            <div>
-              <h3>${escapar(evento.evento)}</h3>
-              <span class="tag">${escapar(evento.funcao)}</span>
-              <span class="tag">${escapar(evento.status)}</span>
-              <span class="tag alarm-active">⏰ Alarme Ativo</span>
+      lista.innerHTML = filtrados.map(evento => `
+        <article class="event">
+          <div>
+            <h3>${escapar(evento.evento)}</h3>
+            <span class="tag">${escapar(evento.funcao)}</span>
+            <span class="tag">${escapar(evento.status)}</span>
+            <span class="tag alarm-active">⏰ Alarme Ativo</span>
 
-              <p>📅 ${dataBonita(evento.data)} às ${escapar(evento.hora)}
-                ${evento.local ? " · 📍 " + escapar(evento.local) : ""}
-              </p>
+            <p>📅 ${dataBonita(evento.data)} às ${escapar(evento.hora)}
+              ${evento.local ? " · 📍 " + escapar(evento.local) : ""}
+            </p>
 
-              ${evento.cache ? `
-                <p>💰 R$ ${Number(evento.cache).toLocaleString("pt-BR", {
-                  minimumFractionDigits: 2
-                })}</p>
-              ` : ""}
+            ${evento.cache ? `
+              <p>💰 R$ ${Number(evento.cache).toLocaleString("pt-BR", {
+                minimumFractionDigits: 2
+              })}</p>
+            ` : ""}
 
-              ${evento.contato ? `<p>☎️ ${escapar(evento.contato)}</p>` : ""}
-              ${evento.obs ? `<p>📝 ${escapar(evento.obs)}</p>` : ""}
-            </div>
+            ${evento.contato ? `<p>☎️ ${escapar(evento.contato)}</p>` : ""}
+            ${evento.obs ? `<p>📝 ${escapar(evento.obs)}</p>` : ""}
+          </div>
 
-            <div class="actions">
-              <a class="btn-gcal" href="${urlGcal}" target="_blank" rel="noopener noreferrer external">
-                📅 Salvar no Google Agenda
-              </a>
-              <button type="button" class="delete" onclick="remover(${evento.id})">
-                Excluir
-              </button>
-            </div>
-          </article>
-        `;
-      }).join("");
+          <div class="actions">
+            <button type="button" class="btn-gcal" onclick="acionarGooglePorId(${evento.id})">
+              📅 Salvar no Google Agenda
+            </button>
+            <button type="button" class="btn-clock" onclick="acionarRelogioPorId(${evento.id})">
+              ⏰ Criar Alarme no Relógio
+            </button>
+            <button type="button" class="delete" onclick="remover(${evento.id})">
+              Excluir
+            </button>
+          </div>
+        </article>
+      `).join("");
     }
 
     function remover(id) {
@@ -903,6 +960,8 @@
       const formData = new FormData(form);
       const dados = Object.fromEntries(formData);
       dados.alarmado = false;
+      const usarGoogle = formData.has("syncGoogle");
+      const usarRelogio = formData.has("alarmeRelogio");
 
       eventos.push(dados);
       salvar();
@@ -910,7 +969,11 @@
       form.reset();
       window.scrollTo({ top: 0, behavior: "instant" });
 
-      abrirGoogleAgendaExterno(dados);
+      if (usarGoogle) {
+        abrirGoogleAgendaNativo(dados);
+      } else if (usarRelogio) {
+        criarAlarmeRelogioAndroid(dados);
+      }
     });
 
     setInterval(() => {
