@@ -44,7 +44,6 @@
       min-height: 100vh;
     }
 
-    /* Barra fixa superior */
     .top-bar {
       position: fixed;
       top: 0;
@@ -241,6 +240,14 @@
     button:active { transform: scale(0.98); }
     .full { grid-column: 1 / -1; }
 
+    .btn-salvar-principal {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 15px;
+      padding: 15px 18px;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+
     .nav {
       display: flex;
       justify-content: center;
@@ -254,33 +261,6 @@
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--border);
       box-shadow: none;
-    }
-
-    .alarm-options {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 14px;
-      border-radius: 12px;
-    }
-
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: #6ee7b7;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .check-row input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--success);
-      flex-shrink: 0;
     }
 
     .event {
@@ -369,7 +349,6 @@
       padding: 28px 0;
     }
 
-    /* Seção de Contato e Redes do Proprietário */
     .owner-cta {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -404,7 +383,6 @@
       box-shadow: 0 8px 22px rgba(37, 211, 102, 0.3);
     }
 
-    /* Tela cheia de Alarme Tocando */
     .alarm-modal {
       position: fixed;
       inset: 0;
@@ -501,7 +479,6 @@
 </head>
 
 <body>
-  <!-- Barra fixa superior -->
   <div class="top-bar">
     <div class="top-bar-inner">
       <span class="top-brand">🎵 Agenda Shows</span>
@@ -537,21 +514,21 @@
     <section class="card" id="formulario">
       <h2>✨ Novo Agendamento</h2>
 
-      <form id="form">
+      <form id="form" onsubmit="event.preventDefault(); salvarESincronizar();">
         <label>Nome do evento
-          <input name="evento" required placeholder="Ex.: Show no Bar Central">
+          <input id="campoEvento" name="evento" required placeholder="Ex.: Show no Bar Central">
         </label>
 
         <label>Data
-          <input name="data" type="date" required>
+          <input id="campoData" name="data" type="date" required>
         </label>
 
         <label>Horário
-          <input name="hora" type="time" required>
+          <input id="campoHora" name="hora" type="time" required>
         </label>
 
         <label>Função
-          <select name="funcao">
+          <select id="campoFuncao" name="funcao">
             <option>Músico</option>
             <option>Técnico de som / Mixer</option>
             <option>Músico e técnico de som</option>
@@ -559,15 +536,15 @@
         </label>
 
         <label>Local
-          <input name="local" placeholder="Casa de shows, cidade">
+          <input id="campoLocal" name="local" placeholder="Casa de shows, cidade">
         </label>
 
         <label>Cachê (R$)
-          <input name="cache" type="number" min="0" step="0.01" placeholder="0,00">
+          <input id="campoCache" name="cache" type="number" min="0" step="0.01" placeholder="0,00">
         </label>
 
         <label>Status
-          <select name="status">
+          <select id="campoStatus" name="status">
             <option>Confirmado</option>
             <option>Aguardando confirmação</option>
             <option>Proposta enviada</option>
@@ -575,25 +552,16 @@
         </label>
 
         <label>Contato
-          <input name="contato" placeholder="Nome ou telefone">
+          <input id="campoContato" name="contato" placeholder="Nome ou telefone">
         </label>
 
         <label class="full">Observações
-          <textarea name="obs" rows="2" placeholder="Equipamento, repertório, passagem de som..."></textarea>
+          <textarea id="campoObs" name="obs" rows="2" placeholder="Equipamento, repertório, passagem de som..."></textarea>
         </label>
 
-        <div class="alarm-options">
-          <label class="check-row">
-            <input type="checkbox" name="syncGoogle" checked>
-            <span>📅 Abrir o <strong>Google Agenda</strong> automaticamente ao salvar para gravar o evento no calendário</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" name="alarmeRelogio">
-            <span>⏰ Programar também um despertador no aplicativo <strong>Relógio</strong> do celular</span>
-          </label>
-        </div>
-
-        <button class="full" type="submit">Salvar Agenda e Criar Alarme</button>
+        <button class="full btn-salvar-principal" type="button" onclick="salvarESincronizar()">
+          📅 Salvar Show e Abrir Google Agenda
+        </button>
       </form>
     </section>
 
@@ -628,7 +596,6 @@
       <div id="lista"></div>
     </section>
 
-    <!-- Botões que abrem diretamente os aplicativos instalados Instagram e WhatsApp -->
     <section class="owner-cta" aria-label="Contato e Redes Sociais">
       <a class="btn-insta"
          href="https://www.instagram.com/ericsson.goncalves?knvt=bGJjbDF3cGNudmFw"
@@ -649,7 +616,6 @@
     </footer>
   </main>
 
-  <!-- Modal de Alarme Tocando -->
   <div class="alarm-modal" id="alarmModal">
     <div class="alarm-card">
       <div class="alarm-icon">⏰</div>
@@ -789,7 +755,6 @@
       }
     }
 
-    // Gera URL padrão do Google Agenda
     function gerarUrlGoogleAgenda(evento) {
       const inicio = new Date(`${evento.data}T${evento.hora}:00`);
       const fim = new Date(inicio.getTime() + 2 * 60 * 60 * 1000);
@@ -813,21 +778,11 @@
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${titulo}&dates=${datas}&details=${detalhes}&location=${local}`;
     }
 
-    // Abre o aplicativo Google Agenda nativo no Android (ou navegador externo como fallback)
-    function abrirGoogleAgendaNativo(evento) {
-      if (!evento || !evento.data || !evento.hora) return;
-      const urlHttps = gerarUrlGoogleAgenda(evento);
-      const isAndroid = /Android/i.test(navigator.userAgent);
-
-      if (isAndroid) {
-        const semProtocolo = urlHttps.replace(/^https?:\/\//, "");
-        window.location.href = `intent://${semProtocolo}#Intent;package=com.google.android.calendar;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(urlHttps)};end`;
-      } else {
-        window.open(urlHttps, "_blank", "noopener,noreferrer");
-      }
+    function abrirGoogleAgendaAgora(evento) {
+      const url = gerarUrlGoogleAgenda(evento);
+      window.location.assign(url);
     }
 
-    // Abre o aplicativo Relógio nativo do Android e cria um despertador real na hora marcada
     function criarAlarmeRelogioAndroid(evento) {
       if (!evento || !evento.hora) return;
       const [horaStr, minStr] = evento.hora.split(":");
@@ -837,8 +792,7 @@
 
       const isAndroid = /Android/i.test(navigator.userAgent);
       if (isAndroid) {
-        const intentAlarm = `intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${hora};i.android.intent.extra.alarm.MINUTES=${minuto};S.android.intent.extra.alarm.MESSAGE=${mensagem};B.android.intent.extra.alarm.SKIP_UI=false;end`;
-        window.location.href = intentAlarm;
+        window.location.assign(`intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=${hora};i.android.intent.extra.alarm.MINUTES=${minuto};S.android.intent.extra.alarm.MESSAGE=${mensagem};B.android.intent.extra.alarm.SKIP_UI=false;end`);
       } else {
         alert(`Alarme interno ativado para ${dataBonita(evento.data)} às ${evento.hora}!`);
       }
@@ -846,7 +800,7 @@
 
     function acionarGooglePorId(id) {
       const ev = eventos[id];
-      if (ev) abrirGoogleAgendaNativo(ev);
+      if (ev) abrirGoogleAgendaAgora(ev);
     }
 
     function acionarRelogioPorId(id) {
@@ -865,7 +819,7 @@
       form.reset();
       window.scrollTo({ top: 0, behavior: "smooth" });
       setTimeout(() => {
-        const primeiroCampo = form.querySelector('input[name="evento"]');
+        const primeiroCampo = document.getElementById("campoEvento");
         if (primeiroCampo) primeiroCampo.focus();
       }, 450);
     }
@@ -933,7 +887,7 @@
 
           <div class="actions">
             <button type="button" class="btn-gcal" onclick="acionarGooglePorId(${evento.id})">
-              📅 Salvar no Google Agenda
+              📅 Abrir Google Agenda
             </button>
             <button type="button" class="btn-clock" onclick="acionarRelogioPorId(${evento.id})">
               ⏰ Criar Alarme no Relógio
@@ -953,28 +907,39 @@
       }
     }
 
-    form.addEventListener("submit", evento => {
-      evento.preventDefault();
+    // Função principal acionada diretamente no clique do botão "Salvar Show"
+    function salvarESincronizar() {
+      const eventoNome = document.getElementById("campoEvento").value.trim();
+      const dataVal = document.getElementById("campoData").value;
+      const horaVal = document.getElementById("campoHora").value;
+
+      if (!eventoNome || !dataVal || !horaVal) {
+        form.reportValidity();
+        return;
+      }
+
       solicitarPermissaoNotificacao();
 
-      const formData = new FormData(form);
-      const dados = Object.fromEntries(formData);
-      dados.alarmado = false;
-      const usarGoogle = formData.has("syncGoogle");
-      const usarRelogio = formData.has("alarmeRelogio");
+      const dados = {
+        evento: eventoNome,
+        data: dataVal,
+        hora: horaVal,
+        funcao: document.getElementById("campoFuncao").value,
+        local: document.getElementById("campoLocal").value.trim(),
+        cache: document.getElementById("campoCache").value,
+        status: document.getElementById("campoStatus").value,
+        contato: document.getElementById("campoContato").value.trim(),
+        obs: document.getElementById("campoObs").value.trim(),
+        alarmado: false
+      };
 
       eventos.push(dados);
       salvar();
-
       form.reset();
-      window.scrollTo({ top: 0, behavior: "instant" });
 
-      if (usarGoogle) {
-        abrirGoogleAgendaNativo(dados);
-      } else if (usarRelogio) {
-        criarAlarmeRelogioAndroid(dados);
-      }
-    });
+      // Abre automaticamente o Google Agenda imediatamente após salvar
+      abrirGoogleAgendaAgora(dados);
+    }
 
     setInterval(() => {
       const agora = new Date();
